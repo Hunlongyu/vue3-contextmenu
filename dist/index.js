@@ -28,8 +28,11 @@ P = /*@__PURE__*/ e({
 		function l() {
 			clearTimeout(c);
 		}
-		function u(e, t = 0) {
-			l(), t ? c = setTimeout(() => o.value = e, t) : o.value = e;
+		function u(e, t = 0, n) {
+			function r() {
+				o.value && o.value !== e && n?.isConnected && !i.value?.contains(document.activeElement) && (n.disabled ? i.value : n)?.focus({ preventScroll: !0 }), o.value = e;
+			}
+			l(), t ? c = setTimeout(r, t) : r();
 		}
 		function h() {
 			let e = i.value, { offsetWidth: t, offsetHeight: r } = e, a = n.anchor?.getBoundingClientRect(), o = n.anchor?.closest(".vcm")?.getBoundingClientRect(), s = o ? o.right - 10 : n.session.x, c = o ? o.left + 10 - t : s - t, l = a ? a.top - 3 : n.session.y;
@@ -148,7 +151,7 @@ R = /*@__PURE__*/ e({
 	setup(e, { emit: t }) {
 		let n = e, r = t, o = ae(), { active: c, select: u, cancel: h, session: p } = f(N), m = ie(), d = O("button"), _ = S(!1);
 		function v() {
-			_.value = !1, u(o.submenu && !n.disabled ? m : "", 120);
+			_.value = !1, u(o.submenu && !n.disabled ? m : "", 120, d.value);
 		}
 		function y(e) {
 			n.disabled || (o.submenu ? (_.value = !0, u(m)) : (n.kind && r("change", n.kind === "radio" || !n.checked), r("itemClickHandle", p.options), r("click", e), p.close()));
@@ -251,9 +254,9 @@ it = /*@__PURE__*/ e({
 				divider: e.divider,
 				danger: e.danger,
 				kind: e.type === "checkbox" || e.type === "radio" ? e.type : void 0,
-				checked: e.model ? E(e.model) === e.value : E(e.checked),
+				checked: e.model === void 0 ? E(e.checked) : E(e.model) === e.value,
 				onChange: (t) => function(e, t) {
-					e.model ? e.model.value = e.value ?? "" : p(e.checked) ? e.checked.value = t : e.checked = t;
+					p(e.model) ? e.model.value = e.value ?? "" : e.model === void 0 ? p(e.checked) ? e.checked.value = t : e.checked = t : e.model = e.value ?? "";
 				}(e, t),
 				onClick: (n) => e.onClick?.(E(t).options, n)
 			}, o({ _: 2 }, [e.children ? {
@@ -292,6 +295,7 @@ function H(e) {
 			if (!o.items && !s) return;
 			a.preventDefault(), i(!1);
 			let c = a.currentTarget ?? a.target ?? document.activeElement, l = c instanceof Element ? c.getBoundingClientRect() : null, u = "clientX" in a && (a.clientX || a.clientY || a.button === 2), f = {
+				key: Symbol("menu-session"),
 				options: o,
 				owner: c,
 				keyboardMode: S(a instanceof KeyboardEvent),
@@ -401,7 +405,7 @@ X = /*@__PURE__*/ e({
 				a.value?.close(), i.named.get(e) === r && i.named.delete(e);
 			});
 		}, { immediate: !0 }), _(() => a.value?.close()), t({ close: () => a.value?.close() }), (t, n) => a.value ? (b(), F(P, {
-			key: 0,
+			key: a.value.key,
 			session: a.value,
 			theme: e.theme,
 			"custom-class": e.customClass ?? e.cutomClass

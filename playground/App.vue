@@ -43,7 +43,6 @@ const message = ref('')
 const dialog = useTemplateRef('dialog')
 
 const source = ref(false)
-const file = ref('项目资料')
 const examples = [
   ['桌面', Monitor],
   ['文件', Folder],
@@ -72,7 +71,7 @@ function action(label: string, icon?: MenuItem['icon'], shortcut?: string): Menu
     label,
     icon,
     shortcut,
-    onClick: () => note((mode.value === 1 || mode.value === 4 ? file.value + ' · ' : '') + label),
+    onClick: ({ file }) => note(file ? file + ' · ' + label : label),
   }
 }
 const line: MenuItem = { type: 'separator' }
@@ -153,12 +152,16 @@ const items = computed<MenuItem[]>(
       Array.from({ length: 48 }, (_, i) => action('项目 ' + (i + 1))),
     ][mode.value]!,
 )
-function launch(event: MouseEvent, name?: string) {
-  if (name) {
-    file.value = name
-    if (mode.value !== 4) mode.value = 1
-  }
-  open({ event, items: items.value, theme: theme.value, customClass: 'demo-menu' })
+function launch(event: MouseEvent | KeyboardEvent, name?: string) {
+  if (name && mode.value !== 4) mode.value = 1
+  const background = !name && (mode.value === 4 || mode.value === 1)
+  open({
+    event,
+    file: name,
+    items: background ? [sort, action('刷新', RefreshCw, 'F5')] : items.value,
+    theme: theme.value,
+    customClass: 'demo-menu',
+  })
 }
 function choose(n: number) {
   mode.value = n
@@ -171,6 +174,7 @@ function choose(n: number) {
       clientY: Math.max(6, (innerHeight - h) / 2 - 12),
       button: 2,
     }),
+    n === 1 ? files[1][0] : undefined,
   )
 }
 function cycle() {
@@ -206,7 +210,7 @@ onMounted(() => choose(0))
       tabindex="0"
       aria-label="右键菜单演示"
       @contextmenu.prevent="launch($event)"
-      @keydown.shift.f10.prevent="choose(mode)"
+      @keydown.shift.f10.prevent="mode === 4 ? launch($event) : choose(mode)"
     >
       <div v-if="mode === 4" class="files">
         <h2>项目文件</h2>
@@ -215,6 +219,7 @@ onMounted(() => choose(0))
           v-for="([name, icon], i) in files.slice(1, 4)"
           :key="name"
           @contextmenu.stop.prevent="launch($event, name)"
+          @keydown.shift.f10.stop.prevent="launch($event, name)"
           @click="launch($event, name)"
         >
           <component :is="icon" />{{ name
@@ -229,6 +234,7 @@ onMounted(() => choose(0))
           v-for="([name, icon], i) in files"
           :key="name"
           @contextmenu.stop.prevent="launch($event, name)"
+          @keydown.shift.f10.stop.prevent="launch($event, name)"
           @click.stop="launch($event, name)"
         >
           <component :is="icon" :class="'file' + i" />{{ name }}
@@ -248,7 +254,9 @@ onMounted(() => choose(0))
           <component :is="icon" />{{ name }}
         </button>
       </div>
-      <button class="show" @click="choose(mode)"><MousePointer2 />打开菜单</button>
+      <button class="show" @click="mode === 4 ? launch($event) : choose(mode)">
+        <MousePointer2 />打开菜单
+      </button>
     </footer>
     <dialog ref="dialog">
       <button class="exit" aria-label="关闭" @click="dialog?.close()"><X /></button>
@@ -298,4 +306,3 @@ function show(event) {
     </dialog>
   </main>
 </template>
-

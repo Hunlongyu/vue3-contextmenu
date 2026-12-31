@@ -4,7 +4,7 @@ Vue 3.5 右键菜单组件库，使用 Windows 11 风格的圆角、半透明面
 
 [在线演示](https://hunlongyu.github.io/vue3-contextmenu/) · [版本与安装包](https://github.com/Hunlongyu/vue3-contextmenu/releases/latest) · [反馈问题](https://github.com/Hunlongyu/vue3-contextmenu/issues)
 
-![桌面右键菜单与排序子菜单](https://raw.githubusercontent.com/Hunlongyu/vue3-contextmenu/v1.0.1/preview.png)
+![桌面右键菜单与排序子菜单](https://raw.githubusercontent.com/Hunlongyu/vue3-contextmenu/v1.0.2/preview.png)
 
 ## 安装
 
@@ -17,7 +17,7 @@ pnpm add vue3-contextmenu@^1
 也可直接安装 GitHub Release 中经过验证的压缩包。
 
 ```sh
-pnpm add https://github.com/Hunlongyu/vue3-contextmenu/releases/download/v1.0.1/vue3-contextmenu-1.0.1.tgz
+pnpm add https://github.com/Hunlongyu/vue3-contextmenu/releases/download/v1.0.2/vue3-contextmenu-1.0.2.tgz
 ```
 
 ```ts

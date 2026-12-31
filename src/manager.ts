@@ -34,6 +34,7 @@ function createManager(app?: App) {
     const rect = owner instanceof Element ? owner.getBoundingClientRect() : null
     const pointer = 'clientX' in event && (event.clientX || event.clientY || event.button === 2)
     const s: Session = {
+      key: Symbol('menu-session'),
       options,
       owner,
       keyboardMode: ref(event instanceof KeyboardEvent),

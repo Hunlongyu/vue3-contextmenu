@@ -36,6 +36,7 @@ defineExpose({ close: () => current.value?.close() })
 <template>
   <MenuPanel
     v-if="current"
+    :key="current.key"
     :session="current"
     :theme="theme"
     :custom-class="customClass ?? cutomClass"

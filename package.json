@@ -1,6 +1,6 @@
 {
   "name": "vue3-contextmenu",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": false,
   "description": "Windows 11-style context menus for Vue 3.5+ with nested menus, keyboard navigation and TypeScript. Vue 3 右键菜单",
   "homepage": "https://hunlongyu.github.io/vue3-contextmenu/",

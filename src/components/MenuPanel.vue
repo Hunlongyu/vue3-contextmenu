@@ -17,10 +17,23 @@ let timer: ReturnType<typeof setTimeout>
 function cancel() {
   clearTimeout(timer)
 }
-function select(id: string, delay = 0) {
+function select(id: string, delay = 0, trigger?: HTMLButtonElement | null) {
   cancel()
-  if (delay) timer = setTimeout(() => (active.value = id), delay)
-  else active.value = id
+  function applySelection() {
+    // Move focus before replacing a keyboard-focused child menu.
+    if (
+      active.value &&
+      active.value !== id &&
+      trigger?.isConnected &&
+      !panel.value?.contains(document.activeElement)
+    ) {
+      const target = trigger.disabled ? panel.value : trigger
+      target?.focus({ preventScroll: true })
+    }
+    active.value = id
+  }
+  if (delay) timer = setTimeout(applySelection, delay)
+  else applySelection()
 }
 provide(levelKey, { active, select, cancel, session: props.session })
 function position() {
@@ -126,4 +139,3 @@ onBeforeUnmount(() => {
     </div>
   </Teleport>
 </template>
-

@@ -9,7 +9,9 @@ import ContextMenuToolbar from './ContextMenuToolbar.vue'
 defineProps<{ items: MenuItem[] }>()
 const { session } = inject(levelKey)!
 function change(item: MenuItem, value: boolean) {
-  if (item.model) item.model.value = item.value ?? ''
+  // Deep reactive arrays unwrap refs. Assign through the proxy to update the original ref.
+  if (isRef(item.model)) item.model.value = item.value ?? ''
+  else if (item.model !== undefined) item.model = item.value ?? ''
   else if (isRef(item.checked)) item.checked.value = value
   else item.checked = value
 }
@@ -32,7 +34,7 @@ function change(item: MenuItem, value: boolean) {
       :divider="item.divider"
       :danger="item.danger"
       :kind="item.type === 'checkbox' || item.type === 'radio' ? item.type : undefined"
-      :checked="item.model ? unref(item.model) === item.value : unref(item.checked)"
+      :checked="item.model !== undefined ? unref(item.model) === item.value : unref(item.checked)"
       @change="change(item, $event)"
       @click="item.onClick?.(session.options, $event)"
     >

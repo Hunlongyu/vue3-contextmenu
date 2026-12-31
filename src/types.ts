@@ -11,7 +11,7 @@ export interface MenuItem {
   divider?: boolean
   children?: MenuItem[]
   checked?: boolean | Ref<boolean>
-  model?: Ref<string>
+  model?: Ref<string> | string
   value?: string
   onClick?: (payload: Payload, event: MouseEvent) => void
 }
@@ -24,6 +24,7 @@ export interface OpenOptions extends MenuOptions {
   event: MouseEvent | KeyboardEvent
 }
 export interface Session {
+  key: symbol
   options: MenuOptions
   x: number
   y: number
@@ -35,7 +36,7 @@ export interface Session {
 export interface Level {
   session: Session
   active: Ref<string>
-  select: (id: string, delay?: number) => void
+  select: (id: string, delay?: number, trigger?: HTMLButtonElement | null) => void
   cancel: () => void
 }
 export const levelKey: InjectionKey<Level> = Symbol('menu')

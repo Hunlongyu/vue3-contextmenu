@@ -25,7 +25,7 @@ const button = useTemplateRef('button')
 const keyboard = ref(false)
 function hover() {
   keyboard.value = false
-  select(slots.submenu && !props.disabled ? id : '', 120)
+  select(slots.submenu && !props.disabled ? id : '', 120, button.value)
 }
 function click(e: MouseEvent) {
   if (props.disabled) return
