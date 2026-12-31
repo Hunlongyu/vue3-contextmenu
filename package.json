@@ -1,26 +1,28 @@
 {
   "name": "vue3-contextmenu",
-  "version": "0.2.12",
+  "version": "1.0.0",
   "private": false,
-  "description": "vue3 contextmenu, vue3 右键菜单",
+  "description": "Windows 11-style context menus for Vue 3.5+ with nested menus, keyboard navigation and TypeScript. Vue 3 右键菜单",
   "homepage": "https://hunlongyu.github.io/vue3-contextmenu/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Hunlongyu/vue3-contextmenu.git"
+    "url": "git+https://github.com/Hunlongyu/vue3-contextmenu.git"
   },
   "bugs": {
     "url": "https://github.com/Hunlongyu/vue3-contextmenu/issues",
     "email": "hunlongyu@gmail.com"
   },
   "keywords": [
-    "vue3",
     "vue",
-    "typescript",
+    "vue3",
     "contextmenu",
-    "右键菜单",
-    "菜单",
-    "context",
-    "menu"
+    "context-menu",
+    "right-click",
+    "typescript",
+    "windows-11",
+    "fluent-design",
+    "vue-component",
+    "右键菜单"
   ],
   "author": {
     "name": "hunlongyu",
@@ -28,39 +30,47 @@
     "url": "https://github.com/Hunlongyu"
   },
   "license": "MIT",
-  "main": "./dist/vue3-contextmenu.common.js",
-  "typings": "dist/vue3-contextmenu.d.ts",
-  "types": "dist/vue3-contextmenu.d.ts",
+  "main": "./dist/index.cjs",
+  "types": "./dist/index.d.ts",
   "files": [
     "dist"
   ],
   "scripts": {
-    "serve": "vue-cli-service serve",
-    "build": "vue-cli-service build",
-    "lint": "vue-cli-service lint",
-    "build:lib": "vue-cli-service build --target lib --vue3-contextmenu main ./src/index.ts"
-  },
-  "dependencies": {
-    "core-js": "^3.6.5",
-    "mitt": "^2.1.0",
-    "vue": "^3.0.0"
+    "dev": "vite",
+    "build": "vite build --mode lib && vue-tsc -p tsconfig.lib.json",
+    "build:docs": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint src playground tests",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "playwright test"
   },
   "devDependencies": {
-    "@typescript-eslint/eslint-plugin": "^2.33.0",
-    "@typescript-eslint/parser": "^2.33.0",
-    "@vue/cli-plugin-babel": "~4.5.0",
-    "@vue/cli-plugin-eslint": "~4.5.0",
-    "@vue/cli-plugin-typescript": "~4.5.0",
-    "@vue/cli-service": "~4.5.0",
-    "@vue/compiler-sfc": "^3.0.0",
-    "@vue/eslint-config-standard": "^5.1.2",
-    "@vue/eslint-config-typescript": "^5.0.2",
-    "eslint": "^6.7.2",
-    "eslint-plugin-import": "^2.20.2",
-    "eslint-plugin-node": "^11.1.0",
-    "eslint-plugin-promise": "^4.2.1",
-    "eslint-plugin-standard": "^4.0.0",
-    "eslint-plugin-vue": "^7.0.0-0",
-    "typescript": "~3.9.3"
+    "vue": "3.5.48",
+    "vite": "8.4.6",
+    "@vitejs/plugin-vue": "6.1.2",
+    "typescript": "~6.0.0",
+    "vue-tsc": "3.4.5",
+    "eslint": "10.17.0",
+    "eslint-plugin-vue": "10.14.0",
+    "typescript-eslint": "^8",
+    "@playwright/test": "1.66.1",
+    "@types/node": "^26",
+    "@lucide/vue": "1.97.0",
+    "prettier": "3.10.3"
+  },
+  "packageManager": "pnpm@12.31.0",
+  "module": "./dist/index.js",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./style.css": "./dist/style.css",
+    "./dist/vue3-contextmenu.css": "./dist/style.css"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
   }
 }

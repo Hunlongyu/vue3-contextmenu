@@ -1,250 +1,173 @@
-# 注意 `同页面多菜单--->需传参指定ContextMenu Name`
-
 # vue3-contextmenu
 
-由 Vue3 和 Typescript 编写的 Contextmenu 右键菜单组件。
+Vue 3.5 右键菜单组件库，使用 Windows 11 风格的圆角、半透明面板和深浅主题。运行时只依赖 Vue。示例中的文件操作仅在页面内演示。
 
-[官网 & 文档 & 示例](https://hunlongyu.github.io/vue3-contextmenu/)
+[在线演示](https://hunlongyu.github.io/vue3-contextmenu/) · [版本与安装包](https://github.com/Hunlongyu/vue3-contextmenu/releases/latest) · [反馈问题](https://github.com/Hunlongyu/vue3-contextmenu/issues)
 
-### 截图
-![vue3-contextmenu.png](https://i.loli.net/2021/01/06/n8JgY9MW5bqeax2.png)
+![桌面右键菜单与排序子菜单](https://raw.githubusercontent.com/Hunlongyu/vue3-contextmenu/v1.0.0/preview.png)
 
-### 安装
-```bash
-$ npm i -S vue3-contextmenu
+## 安装
 
-# or
+以下示例适用于 1.x，需要 Vue 3.5 或更高的 3.x 版本。
 
-$ yarn add vue3-contextmenu
+```sh
+pnpm add vue3-contextmenu@^1
 ```
 
-### 使用
+也可直接安装 GitHub Release 中经过验证的压缩包。
 
-mian.ts
-```js
-import contextmenu from 'vue3-contextmenu'
-import 'vue3-contextmenu/dist/vue3-contextmenu.css'
-app.use(contextmenu)
+```sh
+pnpm add https://github.com/Hunlongyu/vue3-contextmenu/releases/download/v1.0.0/vue3-contextmenu-1.0.0.tgz
 ```
 
-app.vue
-```html
-<template>
-  <context-menu name="context-menu-1">
-    <context-menu-submenu :label="'查看'">
-      <context-menu-item disabled>图标</context-menu-item>
-      <context-menu-item>列表</context-menu-item>
-      <context-menu-item>详细信息</context-menu-item>
-    </context-menu-submenu>
-    <context-menu-submenu :label="'排序方式'">
-      <context-menu-item>名称</context-menu-item>
-      <context-menu-item>日期</context-menu-item>
-      <context-menu-item>类型</context-menu-item>
-      <context-menu-item>大小</context-menu-item>
-      <context-menu-item disabled>时长</context-menu-item>
-    </context-menu-submenu>
-    <context-menu-item @click="refresh" :divider="true">刷新</context-menu-item>
-    <context-menu-item @itemClickHandle="itemClickEvent" :divider="true">停止</context-menu-item>
-    <context-menu-submenu :label="'自定义'" divider>
-      <context-menu-item>二级菜单</context-menu-item>
-      <context-menu-submenu :label="'多级菜单'">
-        <context-menu-item>三级菜单</context-menu-item>
-        <context-menu-item>嵌套菜单</context-menu-item>
-      </context-menu-submenu>
-    </context-menu-submenu>
-    <context-menu-submenu :label="'新建'" divider>
-      <context-menu-item>新建文件</context-menu-item>
-      <context-menu-item>新建文件夹</context-menu-item>
-      <context-menu-item>快捷方式</context-menu-item>
-    </context-menu-submenu>
-    <context-menu-item :disabled="true">属性</context-menu-item>
-  </context-menu>
+```ts
+import { createApp } from 'vue'
+import menu from 'vue3-contextmenu'
+import 'vue3-contextmenu/style.css'
+import App from './App.vue'
 
-  <div v-contextmenu="{name: 'context-menu-1', id: '123'}">右键点击区域{id: '123'}</div>
-  <div @contextmenu="openContextMenu">右键点击区域{ id: [1, 2, 3]}</div>
-</template>
+createApp(App).use(menu).mount('#app')
+```
 
-<script lang="ts">
+## 数据指令和函数式调用
 
-import { inject } from 'vue'
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useContextMenu, type MenuItem } from 'vue3-contextmenu'
 
-export default {
-  name: 'App',
-  setup () {
-    const emitContext = inject('emitContext') as (event: Event, dataId: Record<string, unknown>) => void
+const { open, close } = useContextMenu()
+const visible = ref(true)
+const size = ref('small')
+const items: MenuItem[] = [
+  { label: '复制', shortcut: 'Ctrl+C', onClick: data => console.log(data.id) },
+  { label: '粘贴', disabled: true },
+  { type: 'separator' },
+  { label: '查看', children: [
+    { type: 'radio', label: '大图标', model: size, value: 'large' },
+    { type: 'radio', label: '小图标', model: size, value: 'small' },
+    { type: 'checkbox', label: '显示扩展名', checked: visible },
+  ] },
+]
 
-    function refresh () {
-      alert('刷新')
-    }
-
-    function openContextMenu (e: any) {
-      emitContext(e, { name: 'context-menu-1', id: [1, 2, 3] })
-    }
-
-    function itemClickEvent (e: any) {
-      console.log('停止，自定义id:' + e.id)
-    }
-
-    return { refresh, itemClickEvent, openContextMenu }
-  }
+function show(event: MouseEvent) {
+  open({ event, items, id: 42, theme: 'auto' })
 }
 </script>
-```
 
-### 说明
-
-| 参数     | 说明                 | 类型    | 默认值  |
-| -------- | -------------------- | ------- | ------- |
-| label    | 子菜单标题文字       | String  | `null`  |
-| disabled | 是否禁用菜单         | Boolean | `false` |
-| divider  | 是否在下方显示分割线 | Boolean | `false` |
-| itemClickHandle | 菜单绑定的点击事件, 参数为自定义数据。如： `{ id: 123 }` | any | `undefinded` |
-
-
-可根据 `class` 自定义样式覆盖
-
-* `v-contextmenu`: 根元素
-* `v-contextmenu-item`: 单个菜单
-* `v-contextmenu-item:hover`: 单个菜单鼠标悬浮激活状态
-* `v-contextmenu-item--disabled`: 单个菜单禁用状态
-* `v-contextmenu-divider`: 分割线
-* `v-contextmenu-submenu-label`: 子菜单标题
-* `v-contextmenu-submenu-right`: 子菜单向右箭头
-* `v-contextmenu-submenu-children`: 子菜单容器
-
-
-
-
-## Project setup
-```
-yarn install
-yarn serve
-yarn build
-yarn lint
-```
-
-
-# vue3-contextmenu (ENGLISH TRANSLATION)
-
-English translation (with the help of google translator) !ONLY! 
-
-Right-click menu component for Vue3 writte in Typescript
-
-Official website, documentation and example in chinese (https://hunlongyu.github.io/vue3-contextmenu/) 
-
-### Screenshot
-![vue3-contextmenu.png](https://i.loli.net/2021/01/06/n8JgY9MW5bqeax2.png)
-
-### Installation
-```bash
-$ npm i -S vue3-contextmenu
-
-# or
-
-$ yarn add vue3-contextmenu
-```
-
-### How-To
-
-main.ts
-```js
-import contextmenu from 'vue3-contextmenu'
-import 'vue3-contextmenu/dist/vue3-contextmenu.css'
-app.use(contextmenu)
-```
-
-app.vue
-```html
 <template>
-  <context-menu>
-    <context-menu-submenu :label="'View'">
-      <context-menu-item disabled> Icon </context-menu-item>
-      <context-menu-item> List </context-menu-item>
-      <context-menu-item> Detailed information </context-menu-item>
-    </context-menu-submenu>
-    <context-menu-submenu :label="'Sort by'">
-      <context-menu-item> Name </context-menu-item>
-      <context-menu-item> Date </context-menu-item>
-      <context-menu-item> Type </context-menu-item>
-      <context-menu-item> Size </context-menu-item>
-      <context-menu-item disabled> Duration </context-menu-item>
-    </context-menu-submenu>
-    <context-menu-item @click="refresh" :divider="true"> Refresh </context-menu-item>
-    <context-menu-item @itemClickHandle="itemClickEvent" :divider="true"> Stop </context-menu-item>
-    <context-menu-submenu :label="'Custom'" divider>
-      <context-menu-item> Secondary menu </context-menu-item>
-      <context-menu-submenu :label="'Multi level menu'">
-        <context-menu-item>Three level menu</context-menu-item>
-        <context-menu-item>Nested menu</context-menu-item>
-      </context-menu-submenu>
-    </context-menu-submenu>
-    <context-menu-submenu :label="'New'" divider>
-      <context-menu-item>New file</context-menu-item>
-      <context-menu-item>New folder</context-menu-item>
-      <context-menu-item>Shortcut</context-menu-item>
-    </context-menu-submenu>
-    <context-menu-item :disabled="true">Properties</context-menu-item>
-  </context-menu>
-
-  <div v-contextmenu="{id: '123'}">Right click on area {id: '123'}</div>
-  <div v-contextmenu="{id: [1, 2, 3]}">Right click on area { id: [1, 2, 3]}</div>
+  <div v-contextmenu="items">基础菜单</div>
+  <div v-contextmenu="{ items, id: 35, theme: 'dark' }">传递数据</div>
+  <button @contextmenu="show">动态菜单</button>
+  <button @click="close">关闭</button>
 </template>
+```
 
-<script lang="ts">
+在 setup 内调用 `useContextMenu()`。函数式调用可单独导入，无需注册插件。快捷键文字仅供展示，业务快捷键由应用监听。
 
-import { inject } from 'vue'
+## 命名菜单和插槽
 
-export default {
-  name: 'App',
-  setup () {
-    const emitContext = inject('emitContext') as (event: Event, dataId: Record<string, unknown>) => void
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+const pinned = ref(false)
+</script>
 
-    function refresh () {
-      alert('refresh')
-    }
+<template>
+  <button v-contextmenu="{ name: 'files', id: 1 }">文件 A</button>
+  <button v-contextmenu="{ name: 'files', id: 2 }">文件 B</button>
+  <ContextMenu name="files" v-slot="{ data }">
+    <ContextMenuToolbar>
+      <ContextMenuItem @click="console.log(data.id)">打开</ContextMenuItem>
+      <ContextMenuItem disabled>剪切</ContextMenuItem>
+    </ContextMenuToolbar>
+    <ContextMenuSeparator />
+    <ContextMenuSubmenu label="更多">
+      <ContextMenuCheckbox v-model="pinned">置顶</ContextMenuCheckbox>
+      <ContextMenuItem @item-click-handle="console.log($event.id)">属性</ContextMenuItem>
+    </ContextMenuSubmenu>
+  </ContextMenu>
+</template>
+```
 
-    function openContextMenu (e: any) {
-      emitContext(e, { id: [1, 2, 3] })
-    }
+每个 Vue 应用内使用唯一的菜单名。指令支持数组或带有 `items` 或 `name` 的对象。打开时优先使用 `items`。自定义字段传给回调和默认插槽。
 
-    function itemClickEvent (e: any) {
-      console.log('Stop; with id:' + e.id)
-    }
+| API | 用法 |
+| --- | --- |
+| ContextMenu | name、theme、customClass，实例方法 close() |
+| ContextMenuItem | label、icon、shortcut、disabled、divider、danger，支持默认插槽和 #icon |
+| ContextMenuSubmenu | label 或 #label，默认插槽放入下一级菜单项 |
+| ContextMenuGroup / ContextMenuToolbar | 带 label 的分组 / 横向工具栏 |
+| ContextMenuCheckbox / ContextMenuRadio | 布尔 v-model / 字符串 v-model 和 value |
+| MenuItem.type | item、separator、checkbox、radio、group、toolbar |
+| MenuItem.children | 子菜单、分组或工具栏中的菜单项 |
+| MenuItem.icon | Vue 组件，可使用自己的 SVG 组件 |
+| MenuItem.onClick | (data, event) 回调，data 为打开菜单时的选项 |
+| MenuItem.checked / model | 复选值使用 boolean 或 Ref&lt;boolean&gt;，单选组共享 Ref&lt;string&gt; |
 
-    return { refresh, itemClickEvent, openContextMenu }
-  }
+## 常见问题
+
+- **嵌套触发区**：父子元素可以分别绑定 v-contextmenu，内层优先。要在同一页面使用不同菜单，请给每个 ContextMenu 设置不同的 name。
+- **获取右键目标的文本**：在 contextmenu 事件中读取 currentTarget。指令的绑定表达式在渲染时执行，无法直接读取右键事件。
+- **手动关闭**：在 setup 中获取 useContextMenu() 返回的 close，在树节点切换或路由变化时调用。旧版 inject('hideContext') 仍可用。
+- **禁用光标**：默认显示禁止光标，可通过 CSS 变量 --vcm-disabled-cursor 设置。
+- **类型声明**：包内包含 TypeScript 类型，无需安装额外的 @types 包。
+
+~~~vue
+<script setup lang="ts">
+import { useContextMenu } from 'vue3-contextmenu'
+
+const { open } = useContextMenu()
+function showText(event: MouseEvent) {
+  const text = (event.currentTarget as HTMLElement).innerText
+  open({ event, items: [{ label: text, onClick: () => console.log(text) }] })
 }
 </script>
+
+<template>
+  <button @contextmenu="showText">项目资料</button>
+</template>
+~~~
+
+## 键盘和主题
+
+聚焦指令元素后按菜单键或 Shift+F10 打开。上下键移动，Home 和 End 跳转首尾，右键展开，左键返回，Enter 或空格选择，Esc 关闭当前层。点击外部、滚动页面或调整窗口大小会关闭菜单。
+
+主题支持 `auto`（默认）、`light`、`dark`。菜单挂载到 body，可在全局样式中设置变量，或通过 customClass 指定样式类。
+
+```css
+:root {
+  --vcm-border-radius: 8px;
+  --vcm-item-height: 34px;
+  --vcm-font-size: 14px;
+  --vcm-z-index: 10000;
+}
 ```
 
-### 说明
+颜色变量包括 `--vcm-background`、`--vcm-color`、`--vcm-border-color`、`--vcm-hover-background` 和 `--vcm-accent-color`。建议使用支持 CSS light-dark() 的现代浏览器。
 
-| 参数     | 说明                 | 类型    | 默认值  |
-| -------- | -------------------- | ------- | ------- |
-| label    | Submenu title text       | String  | `null`  |
-| disabled | Toggle enable_/disable of menu         | Boolean | `false` |
-| divider  | Show dividing line below item | Boolean | `false` |
-| itemClickHandle | Event on element click, contains custom id as event attribute `id´ | any | `undefinded` |
+## 从 0.2.x 迁移
 
+- Vue 最低版本为 3.5。保留插件注册、命名指令、emitContext、hideContext、旧组件导出别名和 itemClickHandle 事件。
+- 原样式路径 `vue3-contextmenu/dist/vue3-contextmenu.css` 仍可用。内部 CSS 类名已更新，旧的样式覆盖需要迁移。
+- 提供 ESM 和 CommonJS。CommonJS 默认插件使用 `require('vue3-contextmenu').default`。旧 UMD 和直接引用 dist 下 JS 文件的用法已移除。
 
-Css classes that may be customized
+## 本地开发
 
-* `v-contextmenu`: Root element
-* `v-contextmenu-item`: contextmenu item
-* `v-contextmenu-item:hover`: contextmenu item, in hovered state
-* `v-contextmenu-item--disabled`: contextmenu item, disabled state
-* `v-contextmenu-divider`: menu divider line
-* `v-contextmenu-submenu-label`: Submenu title
-* `v-contextmenu-submenu-right`: Right arrow in submenu
-* `v-contextmenu-submenu-children`: submenu container
+使用 pnpm 12.31.0。本项目在 Node.js 26 上验证。首次运行浏览器测试，如无本机 Edge，请先执行 `pnpm exec playwright install chromium`。
 
-
-
-
-## Project setup
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm build
+pnpm build:docs
+pnpm preview
+pnpm audit
 ```
-yarn install
-yarn serve
-yarn build
-yarn lint
-```
+
+组件产物写入 dist，演示站写入 docs。运行 pnpm dev 后按终端显示的地址打开示例。
+
+MIT
