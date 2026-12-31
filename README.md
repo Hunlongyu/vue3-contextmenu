@@ -4,7 +4,7 @@ Vue 3.5 右键菜单组件库，使用 Windows 11 风格的圆角、半透明面
 
 [在线演示](https://hunlongyu.github.io/vue3-contextmenu/) · [版本与安装包](https://github.com/Hunlongyu/vue3-contextmenu/releases/latest) · [反馈问题](https://github.com/Hunlongyu/vue3-contextmenu/issues)
 
-![桌面右键菜单与排序子菜单](https://raw.githubusercontent.com/Hunlongyu/vue3-contextmenu/v1.0.0/preview.png)
+![桌面右键菜单与排序子菜单](https://raw.githubusercontent.com/Hunlongyu/vue3-contextmenu/v1.0.1/preview.png)
 
 ## 安装
 
@@ -17,7 +17,7 @@ pnpm add vue3-contextmenu@^1
 也可直接安装 GitHub Release 中经过验证的压缩包。
 
 ```sh
-pnpm add https://github.com/Hunlongyu/vue3-contextmenu/releases/download/v1.0.0/vue3-contextmenu-1.0.0.tgz
+pnpm add https://github.com/Hunlongyu/vue3-contextmenu/releases/download/v1.0.1/vue3-contextmenu-1.0.1.tgz
 ```
 
 ```ts
@@ -143,6 +143,8 @@ function showText(event: MouseEvent) {
   --vcm-z-index: 10000;
 }
 ```
+
+支持 backdrop-filter 的浏览器默认启用半透明背景，浅色不透明度为 82%，深色为 80%，模糊半径为 24px。系统要求减少透明效果或启用强制颜色时，使用实色背景。通过 `--vcm-opacity: 90%` 调高背景不透明度，或通过 `--vcm-blur: 12px` 调低模糊强度。文字和图标保持清晰。指定 `--vcm-background` 后优先使用自定义颜色。
 
 颜色变量包括 `--vcm-background`、`--vcm-color`、`--vcm-border-color`、`--vcm-hover-background` 和 `--vcm-accent-color`。建议使用支持 CSS light-dark() 的现代浏览器。
 

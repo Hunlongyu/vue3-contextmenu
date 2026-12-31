@@ -164,3 +164,17 @@ test('submenus have their own backdrop over page content', async ({ page }) => {
     await expect(panel).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
   }
 })
+test('both themes blur the backdrop without fading the text', async ({ page }) => {
+  await page.goto('/')
+  await page.getByText('排序方式', { exact: true }).hover()
+  const panels = page.getByRole('menu')
+  await expect(panels).toHaveCount(2)
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme })
+    for (const panel of await panels.all()) {
+      await expect(panel).toHaveCSS('backdrop-filter', /blur\(24px\)/)
+      await expect(panel).toHaveCSS('background-color', /rgba\(.*0\.8[02]?\)/)
+      await expect(panel).toHaveCSS('opacity', '1')
+    }
+  }
+})

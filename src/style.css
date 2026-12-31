@@ -44,8 +44,17 @@
 }
 @supports (backdrop-filter: blur(1px)) {
   .vcm {
-    --_paper: light-dark(#fafafae8, #242424ee);
-    backdrop-filter: blur(24px) saturate(135%);
+    --_paper: light-dark(
+      rgb(255 255 255 / var(--vcm-opacity, 82%)),
+      rgb(40 40 40 / var(--vcm-opacity, 80%))
+    );
+    backdrop-filter: blur(var(--vcm-blur, 24px)) saturate(45%);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .vcm {
+    --_paper: light-dark(#fafafa, #292929);
+    backdrop-filter: none;
   }
 }
 .vcm .vcm-item {
